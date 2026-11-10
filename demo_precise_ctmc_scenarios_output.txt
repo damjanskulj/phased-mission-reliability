@@ -1,0 +1,34 @@
+Precise CTMC scenarios (rates fixed in time and shared by phases)
+Durations: (1.0, 1.0)
+Directional scenarios minimize/maximize the sum of rates subject to all constraints.
+These are feasible representative scenarios, not optimized reliability extrema.
+
+Midpoints
+lambda = (np.float64(0.1), np.float64(0.15000000000000002), np.float64(0.2))
+mu = (np.float64(0.35), np.float64(0.4), np.float64(0.45))
+lambda_1 + lambda_2 = 0.25000000
+mu_1 + 2 mu_2 = 1.15000000
+R(111) = 0.82549720
+R(110) = 0.69156461
+R(101) = 0.67418219
+Full/reduced propagation agrees within 1e-12.
+
+Low repair, high failure
+lambda = (np.float64(0.05), np.float64(0.2), np.float64(0.3))
+mu = (np.float64(0.2), np.float64(0.45000000000000007), np.float64(0.4))
+lambda_1 + lambda_2 = 0.25000000
+mu_1 + 2 mu_2 = 1.10000000
+R(111) = 0.82344116
+R(110) = 0.68139385
+R(101) = 0.62300219
+Full/reduced propagation agrees within 1e-12.
+
+High repair, low failure
+lambda = (np.float64(0.05), np.float64(0.18), np.float64(0.1))
+mu = (np.float64(0.5), np.float64(0.5), np.float64(0.5))
+lambda_1 + lambda_2 = 0.23000000
+mu_1 + 2 mu_2 = 1.50000000
+R(111) = 0.90656332
+R(110) = 0.73570722
+R(101) = 0.82721808
+Full/reduced propagation agrees within 1e-12.

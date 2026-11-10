@@ -1,0 +1,26 @@
+# Local environments, caches, and build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local IDE settings and temporary dependencies
+.vscode/
+tmp/
+
+# Research working materials kept outside the software repository
+paper/
+references/
+old/
+
+# Older or generated local experiments
+*.py_old
+test.py

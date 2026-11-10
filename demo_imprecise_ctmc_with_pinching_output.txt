@@ -1,0 +1,24 @@
+Group-pinching reliability analysis
+               group             pinch_strategy status  lower_reliability  upper_reliability  interval_width      RIR  midpoint  midpoint_shift
+            baseline                       none     ok           0.716825           0.906567        0.189742 0.000000  0.811696        0.000000
+             failure                      lower     ok           0.861755           0.906563        0.044808 0.763847  0.884159        0.072463
+             failure                   midpoint     ok           0.777477           0.828112        0.050635 0.733139  0.802794       -0.008902
+             failure                      upper     ok           0.765067           0.827875        0.062808 0.668983  0.796471       -0.015225
+              repair                      lower     ok           0.722064           0.904738        0.182674 0.037249  0.813401        0.001705
+              repair                   midpoint     ok           0.722668           0.904932        0.182263 0.039413  0.813800        0.002104
+              repair                      upper     ok           0.728088           0.906567        0.178479 0.059361  0.817327        0.005632
+initial_distribution                   midpoint     ok           0.740655           0.887801        0.147147 0.224489  0.814228        0.002532
+          favourable failure_lower_repair_upper     ok           0.869033           0.906563        0.037530      NaN  0.887798        0.076102
+             adverse failure_upper_repair_lower     ok           0.772068           0.823441        0.051373      NaN  0.797755       -0.013941
+
+Ranked uncertainty-group summary
+               group  RIR_min  RIR_midpoint  RIR_max
+             failure 0.668983      0.733139 0.763847
+initial_distribution 0.224489      0.224489 0.224489
+              repair 0.037249      0.039413 0.059361
+
+Initial-distribution midpoint used for the initial pinch:
+ {1,2,3}: 0.85000000
+   {1,2}: 0.07500000
+   {1,3}: 0.07500000
+       F: 0.00000000
