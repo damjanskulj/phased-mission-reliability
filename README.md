@@ -1,74 +1,93 @@
-# Reliability of phased mission systems
+# Reliability of repairable phased-mission systems
 
-This project implements precise and imprecise continuous-time Markov chain (CTMC) calculations for repairable phased mission systems. A mission passes through a sequence of phases, each with its own success condition. The algorithms calculate the probability that the system completes **every** phase, allowing components to fail and be repaired while the mission is operating.
+This repository implements precise and imprecise continuous-time Markov chain (CTMC) models for repairable phased-mission systems. It accompanies *Reliability Analysis of Repairable Phased Mission Systems under Epistemic Uncertainty Using Imprecise Continuous-Time Markov Chains* by Damjan Škulj and Özge Elmastaş Gültekin. The scripts below reproduce the two-phase, three-component example in Section 7 and the group-pinching sensitivity analysis in Section 8.
 
-For the theory, assumptions, derivations, and numerical example, see the manuscript *Reliability Analysis of Repairable Phased Mission Systems under Epistemic Uncertainty Using Imprecise Continuous-Time Markov Chains* (`Özge-Damjan_new.tex`), by Damjan Škulj and Özge Elmastaş Gültekin. Sections 3–6 develop the models and algorithms; Section 7 presents the two-phase example; Section 8 describes group-pinching sensitivity analysis. The manuscript is maintained separately from the software repository.
+## Reproduce the paper
 
-## Installation
+### Get the software and install dependencies
 
-Use Python 3.10 or later. From the project root, install the dependencies into your selected Python environment:
+Use Python 3.10 or later. Clone the [GitHub repository](https://github.com/damjanskulj/phased-mission-reliability) and check out the software commit cited in the paper. You can also download the [source archive for that commit](https://github.com/damjanskulj/phased-mission-reliability/archive/f8afaffcb2ae249a9d98bde0bb9996141a1a7029.zip), extract it, and run the installation command from the extracted directory.
 
 ```bash
+git clone https://github.com/damjanskulj/phased-mission-reliability.git
+cd phased-mission-reliability
+git checkout f8afaffcb2ae249a9d98bde0bb9996141a1a7029
 python -m pip install -r requirements_ctimc.txt
 ```
 
-The demos use NumPy, SciPy, and pandas. Run the commands below from the project root so Python can find the `core` package.
+The scripts were verified with Python 3.14.9, NumPy 2.3.5, SciPy 1.18.1, and pandas 2.3.3.
 
-## Demos
+### Run the numerical examples
 
-| Script | Purpose and output |
-| --- | --- |
-| `demo_imprecise_ctmc_without_pinching.py` | Runs the paper's two-phase, three-component example with interval rates, joint linear constraints, and an imprecise initial distribution. Writes phase-by-phase failure functions, conditional reliability bounds, and overall reliability bounds to `demo_imprecise_ctmc_without_pinching_output.txt`. |
-| `demo_imprecise_ctmc_without_structural_constraints.py` | Runs the same two-phase structures and component intervals without joint linear rate constraints. Writes conditional and overall reliability bounds to `demo_imprecise_ctmc_without_structural_constraints_output.txt`. |
-| `demo_imprecise_ctmc_with_pinching.py` | Runs group-pinching sensitivity analysis for the two-phase example. Writes the baseline, pinched scenarios, relative imprecision reductions, and group ranking to `demo_imprecise_ctmc_with_pinching_output.txt`. |
-| `demo_precise_ctmc_scenarios.py` | Computes three feasible, fixed-rate scenarios for the two-phase example using matrix exponentials. Prints the results and writes `demo_precise_ctmc_scenarios_output.txt`. It also checks reduced-state propagation against the full configuration space. |
-| `demo_imprecise_ctmc.py` | A configurable group-pinching example that currently defines **three** phases and different rate and initial probability bounds. It prints results to the terminal. |
-
-For example:
+Run the following commands independently from the repository root.
 
 ```bash
 python demo_imprecise_ctmc_without_pinching.py
 python demo_imprecise_ctmc_without_structural_constraints.py
-python demo_imprecise_ctmc_with_pinching.py
 python demo_precise_ctmc_scenarios.py
-python demo_imprecise_ctmc.py
+python demo_imprecise_ctmc_reversed_phases.py
+python demo_imprecise_ctmc_with_pinching.py
 ```
 
-Scripts that write output files overwrite the corresponding files in the project root. In the two-phase constrained example, the supplied output reports an overall reliability interval of approximately `[0.716825, 0.906567]`; the version without joint constraints reports approximately `[0.671796, 0.922194]`. These are numerical results for the supplied inputs and solver settings.
+| Paper result | Script | Expected output |
+| --- | --- | --- |
+| Phasewise failure bounds, conditional reliability, and overall reliability with an imprecise initial distribution (§§7.4–7.5) | `demo_imprecise_ctmc_without_pinching.py` | Overall interval `[0.71682495, 0.90656675]` |
+| Comparison with the joint rate constraints removed (§7.5) | `demo_imprecise_ctmc_without_structural_constraints.py` | Overall interval `[0.67179643, 0.92219363]` |
+| Three feasible fixed-rate scenarios (§7.6) | `demo_precise_ctmc_scenarios.py` | Selected rate vectors and conditional reliability for starting states `111`, `110`, and `101` |
+| Full versus reduced state spaces for both phase orders (§7.7) | `demo_imprecise_ctmc_reversed_phases.py` | Phasewise maximum absolute discrepancies and conditional reliability bounds. The largest discrepancy in the verification run was about `2.1e-14`. |
+| Group-pinching sensitivity analysis (§8.2) | `demo_imprecise_ctmc_with_pinching.py` | Baseline and pinched intervals, relative imprecision reductions, and ranking of the uncertainty groups |
 
-The precise scenarios use one feasible vector of rates throughout both phases and report reliability conditional on each starting configuration. The directional choices minimize or maximize sums of rates subject to the constraints. They are representative scenarios, not necessarily the extrema of mission reliability. The imprecise calculation instead uses separately specified generator rows, so reusing a rate interval across states does not enforce one common rate value across those states or over time.
+The reversed-phase comparison prints its results to the terminal. The other four scripts write or overwrite the corresponding `*_output.txt` files in the repository root.
 
-## Model inputs
+### Inspect the constraints used for each source row
 
-Edit the `MODEL INPUT` section of a demo to define a different mission:
+The baseline script specifies both phase structures, the component-rate intervals, and the joint bounds on `lambda_1 + lambda_2` and `mu_1 + 2*mu_2`. The phase generator construction in `core/pms_imprecise_ctmc.py` maps each single-component event to a destination and sums the rates of events that enter the absorbing failure state `F`. Absent transitions have zero rate, all outgoing rates from `F` are zero, and each generator diagonal is the negative sum of its row's off-diagonal entries.
 
-- `NUMBER_OF_COMPONENTS`: components are numbered from 1 to this value.
-- `PHASES`: each `PhaseStructure` contains path sets. A phase works when all components in at least one path set work. For example, `({1, 2}, {1, 3})` means component 1 and either component 2 or component 3 must work.
-- `PHASE_DURATIONS`: one duration per phase, in the same order. Rates and durations must use consistent time units.
-- `RATE_MODEL`: lower and upper failure rates (`lambda`) and repair rates (`mu`), with optional `LinearRateConstraint` objects. The supplied constrained example uses `0.23 <= lambda_1 + lambda_2 <= 0.25` and `1.1 <= mu_1 + 2*mu_2 <= 1.5`.
-- `INITIAL_PROBABILITY_LOWER` and `INITIAL_PROBABILITY_UPPER`: bounds for each phase-1 working state followed by the absorbing failure state `F`. For the two-phase example the order is `111`, `110`, `101`, `F`, where `1` means the component is working. If the phase structure changes, update both vectors to match the new state order. In code, `initial_probability_states(params)` returns that order. When both bounds are omitted from `ReliabilityParameters`, all components are assumed working initially.
+The conversion retains a joint constraint in a source row when its terms are all active and each affected destination aggregates only terms with the same coefficient. For example, when `lambda_1` and `lambda_2` are the only rates entering `F`, their sum is exactly `q(source, F)`. The joint bound `0.23 <= lambda_1 + lambda_2 <= 0.25` then applies directly to that entry. This conversion uses only joint constraints that can be represented exactly in the aggregated rates. A different mission or constraint set may require additional projection calculations.
 
-Initial probability bounds must admit a distribution that sums to one. The rate intervals and linear constraints must also be jointly feasible. Use distinct phase names: phase matrices are indexed by name.
+Save the following code as `print_row_constraints.py` in the repository root and run `python print_row_constraints.py` to print the complete list for both phases. Each line prints the coefficients of a functional in the displayed state order and the corresponding upper bound on its product with the generator row. Lower bounds appear with the functional and bound negated. `center=False` displays the uncentred functionals, which impose the same inequalities because generator rows sum to zero.
 
-## How the calculation works
+```python
+from math import isfinite
 
-1. For each phase, enumerate component configurations, retain the working configurations, and merge phase-failed configurations into the absorbing state `F`. One-component failure and repair transitions determine the generator rows; rates leading to `F` are added together.
-2. Start with the indicator of `F` at the end of the final phase and propagate failure probabilities backwards. At each phase boundary, transfer values to the preceding phase, treating configurations that fail the next phase as mission failures. Once the mission has failed, it stays failed.
-3. For imprecise rates, construct row-wise constraints and use the normal-cone CTIMC solver to calculate lower and upper failure probabilities. Convert these to reliability bounds: lower reliability is `1 - upper failure probability`, and upper reliability is `1 - lower failure probability`.
-4. When initial probabilities are imprecise, optimize the statewise reliability bounds over all initial distributions satisfying the supplied bounds. The `error_tolerance` in `ReliabilityParameters` defaults to `1e-4` per transition-operator evaluation; solver-reported errors and operation counts appear in the detailed no-pinching output.
+from core.pms_imprecise_ctmc import (
+    build_imprecise_phase_q_matrix,
+    imprecise_q_to_upper_bounded_functionals,
+)
+from demo_imprecise_ctmc_without_pinching import (
+    NUMBER_OF_COMPONENTS, PHASES, RATE_MODEL, binary_state_label,
+)
 
-The constraint conversion used by the imprecise solver includes a joint component-rate constraint in a row only when it can be expressed exactly in terms of that row's aggregated transition rates. Constraints involving inactive events or rates that cannot be distinguished after aggregation are skipped for that row. Check this representation when adapting the model: the supplied component-level constraints are not automatically an exact projection for every new phase and rate constraint.
+for phase in PHASES:
+    matrix = build_imprecise_phase_q_matrix(phase, NUMBER_OF_COMPONENTS, RATE_MODEL)
+    functionals, bounds = imprecise_q_to_upper_bounded_functionals(
+        matrix, RATE_MODEL, center=False,
+    )
+    labels = [binary_state_label(state, NUMBER_OF_COMPONENTS) for state in matrix.states]
+    print(f"\n{phase.name} (state order {', '.join(labels)})")
+    for label, row_bounds in zip(labels, bounds, strict=True):
+        print(f"Source {label}")
+        for functional, bound in zip(functionals, row_bounds, strict=True):
+            if isfinite(bound):
+                print(f"  q @ {functional.tolist()} <= {bound:g}")
+```
 
-## Group pinching
+### Solver settings and additional checks
 
-`run_group_pinching` compares the baseline reliability interval with intervals obtained by fixing one uncertainty group: all failure rates, all repair rates, or the initial distribution. The rate-group `lower` and `upper` choices minimize and maximize the sum of the selected rates under the individual bounds and joint constraints; the `midpoint` choice finds a feasible vector closest in L1 distance to the selected interval midpoints. The initial-distribution pinch uses a feasible normalized midpoint, or a feasible distribution found by linear programming if necessary.
+- Both phases have duration `1.0`. The imprecise calculations propagate the terminal failure function backwards with the normal-cone algorithm in `core/ctimc.py`. They use a requested absolute tolerance of `1e-4` per transition-operator evaluation. The reversed-phase comparison uses `1e-8`. The baseline output records solver-reported local errors and step counts.
+- The implementation uses SciPy's `linprog` with HiGHS for linear optimization, including the initial credal-set calculation and the selection of feasible rate vectors. The precise CTMC scenarios propagate with matrix exponentials.
+- To repeat the tolerance check in §7.5, add `error_tolerance=1e-6` to the `ReliabilityParameters(...)` call in `demo_imprecise_ctmc_without_pinching.py` and rerun it. Repeat with `error_tolerance=1e-8`. The endpoints agree to seven decimal places across the three settings. Each rerun overwrites the baseline report.
+- The failure and repair pinches minimize or maximize the sum of rates in the selected group, or minimize the sum of absolute deviations from the componentwise midpoints. HiGHS supplies the representative when optima are tied. The paper lists the representatives used for the reported intervals. For the two alternative failure-rate pinches in §8.2, set both `lambda_lower` and `lambda_upper` in the baseline script to `(0.13, 0.10, 0.10)` for one run and to `(0.15, 0.10, 0.30)` for another. Use the original baseline inputs for each experiment other than the two edited vectors. If `W` is the original interval width and `W_pinched` is the new width, compute `1 - W_pinched / W`. The results are approximately `0.809` and `0.718`, respectively.
 
-For a baseline interval of width `W` and a pinched interval of width `W_pinched`, the reported relative imprecision reduction is `RIR = 1 - W_pinched / W`. A larger value indicates a greater reduction for that particular pinch. The report also gives the interval midpoint and its shift from the baseline, plus favourable and adverse combined rate scenarios. The group summary ranks midpoint RIR values; when `W` is zero, RIR is undefined.
+## Adapt the model
+
+The demo inputs specify `NUMBER_OF_COMPONENTS`, `PHASES`, `PHASE_DURATIONS`, `RATE_MODEL`, and the lower and upper initial-probability vectors. Each phase works when all components in at least one of its path sets work. Use distinct phase names and consistent time units for rates and durations. For the paper's example, the initial-state bounds follow the order `111`, `110`, `101`, `F`. If you change the mission structure, use `initial_probability_states(params)` to obtain the new order. The bounds must admit a distribution that sums to one. Omitting both vectors starts the system with all components working.
 
 ## Code map
 
-- `core/pms_imprecise_ctmc.py`: phase structures, rate models, aggregated generators, and backward propagation of imprecise failure bounds.
-- `core/pms_group_pinching.py`: reliability calculation, initial-distribution optimization, and group-pinching analysis.
-- `core/pms_ctmc.py`: precise phase generators and backward failure-probability propagation.
-- `core/ctimc.py`: normal-cone algorithm for imprecise continuous-time Markov chains.
-- `core/functionals.py` and `algorithms/upper_expectation.py`: functional representations and linear-programming upper expectation and operator utilities.
+| File | Role |
+| --- | --- |
+| `core/pms_imprecise_ctmc.py` | Phase models, aggregated generators, row constraints, and backward propagation of imprecise failure bounds |
+| `core/pms_group_pinching.py` | Mission reliability, initial-distribution optimization, and group-pinching analysis |
+| `core/ctimc.py` | Normal-cone algorithm for imprecise continuous-time Markov chains |
+| `core/functionals.py` and `algorithms/upper_expectation.py` | Functional representations and linear optimization utilities |
