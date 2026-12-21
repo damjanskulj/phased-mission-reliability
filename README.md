@@ -90,4 +90,3 @@ The demo inputs specify `NUMBER_OF_COMPONENTS`, `PHASES`, `PHASE_DURATIONS`, `RA
 | `core/pms_imprecise_ctmc.py` | Phase models, aggregated generators, row constraints, and backward propagation of imprecise failure bounds |
 | `core/pms_group_pinching.py` | Mission reliability, initial-distribution optimization, and group-pinching analysis |
 | `core/ctimc.py` | Normal-cone algorithm for imprecise continuous-time Markov chains |
-| `core/functionals.py` and `algorithms/upper_expectation.py` | Functional representations and linear optimization utilities |
